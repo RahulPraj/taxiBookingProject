@@ -8,6 +8,6 @@ const bookingSchema = new mongoose.Schema({
   fare: { type: Number, required: true },
   driverName: { type: String, required: true },
   bikeImage: { type: String }
-}, { timestamps: true });
+});
 
 module.exports = mongoose.model("Booking", bookingSchema);

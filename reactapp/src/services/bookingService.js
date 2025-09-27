@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_URL = "https://8080-fddecedccde329052728bccfaccecftwo.premiumproject.examly.io/api/bookings";
+const API_URL = "https://8080-ecefccaacaee335018987bdfddbacaacfbcsix.premiumproject.examly.io/api/bookings";
 
 class BookingService {
   getAllBookings() {
