@@ -1,39 +1,32 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const bookingRouter = require("./routes/bookingRouter");
-const userRouter = require("./routes/authRoutes"); // if you have user routes too
+const userRouter = require("./routes/authRoutes"); 
+
+const cors = require("cors");
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-const cors = require("cors"); // Import the cors package
-const corsOptions = {
-  origin: "*", // Replace with your frontend URL if needed
-  methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
-  preflightContinue: false,
-  optionsSuccessStatus: 204,
-  allowedHeaders: "Content-Type,Authorization",
-};
-
 // Enable CORS
-app.use(cors(corsOptions));
+app.use(cors({
+  origin: "*",
+  methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
+  allowedHeaders: "Content-Type,Authorization",
+}));
 
-// Connect to MongoDB
+// Routes
+app.use("/api/bookings", bookingRouter);
+app.use("/api/auth", userRouter);
+
+// Connect to MongoDB and start server
 mongoose
   .connect("mongodb://127.0.0.1:27017/demoname")
   .then(() => {
     console.log("Database connected");
-    app.listen(8080, () => {
-      console.log("API is running on PORT:8080");
-    });
+    app.listen(8080, () => console.log("API is running on PORT:8080"));
   })
-  .catch((error) => {
-    console.log(error);
-  });
+  .catch((error) => console.log(error));
 
-// Routes
-app.use("/bookings", bookingRouter);
-app.use("/user", userRouter); // optional
-
-  
+module.exports = app; // Export for Jest testing

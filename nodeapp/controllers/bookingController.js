@@ -1,6 +1,5 @@
 const Booking = require("../models/Booking");
 
-
 exports.addBooking = async (req, res) => {
   try {
     const booking = await Booking.create(req.body);
@@ -10,7 +9,6 @@ exports.addBooking = async (req, res) => {
   }
 };
 
-// GET /api/bookings
 exports.getAllBookings = async (req, res) => {
   try {
     const bookings = await Booking.find();
@@ -20,7 +18,6 @@ exports.getAllBookings = async (req, res) => {
   }
 };
 
-// GET /api/bookings/:id
 exports.getBookingById = async (req, res) => {
   try {
     const booking = await Booking.findById(req.params.id);
@@ -31,7 +28,6 @@ exports.getBookingById = async (req, res) => {
   }
 };
 
-// PUT /api/bookings/:id
 exports.updateBooking = async (req, res) => {
   try {
     const updatedBooking = await Booking.findByIdAndUpdate(req.params.id, req.body, { new: true });
@@ -42,7 +38,6 @@ exports.updateBooking = async (req, res) => {
   }
 };
 
-// DELETE /api/bookings/:id
 exports.deleteBooking = async (req, res) => {
   try {
     const deletedBooking = await Booking.findByIdAndDelete(req.params.id);
