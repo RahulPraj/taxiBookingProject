@@ -16,17 +16,19 @@ app.use(cors({
   allowedHeaders: "Content-Type,Authorization",
 }));
 
-// Routes
-app.use("/api/bookings", bookingRouter);
-app.use("/api/auth", userRouter);
+
 
 // Connect to MongoDB and start server
 mongoose
-  .connect("mongodb://127.0.0.1:27017/demoname")
+  .connect("mongodb+srv://rahul971801_db_user:8qvB6m22EmVVhiwS@cluster0.x3qp7fv.mongodb.net/?retryWrites=true&w=majority")
   .then(() => {
     console.log("Database connected");
     app.listen(8080, () => console.log("API is running on PORT:8080"));
   })
   .catch((error) => console.log(error));
+
+  // Routes
+app.use("/api/bookings", bookingRouter);
+app.use("/api/auth", userRouter);
 
 module.exports = app; // Export for Jest testing
