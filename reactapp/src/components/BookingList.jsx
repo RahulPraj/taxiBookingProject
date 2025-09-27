@@ -16,19 +16,19 @@ const BookingList = () => {
     }
   };
 
-  useEffect(() => {
-    fetchBookings();
-  }, []);
-
+  // This is the delete function you posted
   const deleteBooking = async (id) => {
     try {
-      await BookingService.deleteBooking(id);
-      // Remove deleted booking from state without refetching all
-      setBookings((prev) => prev.filter((b) => b._id !== id));
+      await BookingService.deleteBooking(id); // id should be b._id
+      fetchBookings();
     } catch (error) {
       console.error("Error deleting booking:", error);
     }
   };
+
+  useEffect(() => {
+    fetchBookings();
+  }, []);
 
   const editBooking = (booking) => {
     navigate("/add", { state: booking });
@@ -42,10 +42,10 @@ const BookingList = () => {
       ) : (
         bookings.map((b) => (
           <BookingCard
-            key={b._id}
+            key={b._id}             // Use MongoDB _id
             booking={b}
-            onDelete={() => deleteBooking(b._id)} // delete without confirmation
-            onEdit={() => editBooking(b)}
+            onDelete={deleteBooking}
+            onEdit={editBooking}
           />
         ))
       )}

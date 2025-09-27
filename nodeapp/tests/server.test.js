@@ -1,5 +1,5 @@
 const request = require("supertest");
-const app = require("../index"); // already connects to DB
+const app = require("../index"); // Express app
 const mongoose = require("mongoose");
 const Booking = require("../models/Booking");
 const User = require("../models/User");
@@ -11,22 +11,18 @@ describe("Combined Booking + Auth API Tests", () => {
   let userId;
 
   beforeAll(async () => {
-    // Clear collections for a clean slate
     await Booking.deleteMany({});
     await User.deleteMany({});
   });
 
   afterAll(async () => {
-    // Optional: clear collections after tests
     await Booking.deleteMany({});
     await User.deleteMany({});
-
-    // Disconnect from DB
     await mongoose.disconnect();
   });
 
   // --------- Booking Tests ---------
-  test("1. Add Booking returns 200", async () => {
+  test("1. Add Booking returns 201", async () => {
     const bookingData = {
       customerName: "John Doe",
       pickupLocation: "Location A",
@@ -34,10 +30,10 @@ describe("Combined Booking + Auth API Tests", () => {
       rideTime: new Date(),
       fare: 100,
       driverName: "Driver X",
-      bikeImage: "bike.png"
+      bikeImage: "bike.png",
     };
     const res = await request(app).post("/api/bookings").send(bookingData);
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(201); // ✅ matches controller
     expect(res.body.customerName).toBe(bookingData.customerName);
     bookingId = res.body._id;
   });
@@ -51,10 +47,13 @@ describe("Combined Booking + Auth API Tests", () => {
   test("3. Get Booking by ID returns 200", async () => {
     const res = await request(app).get(`/api/bookings/${bookingId}`);
     expect(res.status).toBe(200);
+    expect(res.body._id).toBe(bookingId);
   });
 
   test("4. Update Booking returns 200", async () => {
-    const res = await request(app).put(`/api/bookings/${bookingId}`).send({ fare: 150 });
+    const res = await request(app)
+      .put(`/api/bookings/${bookingId}`)
+      .send({ fare: 150 });
     expect(res.status).toBe(200);
     expect(res.body.fare).toBe(150);
   });
@@ -66,12 +65,14 @@ describe("Combined Booking + Auth API Tests", () => {
   });
 
   test("6. Get Booking by invalid ID returns 404", async () => {
-    const res = await request(app).get("/api/bookings/64b123456789abcdef123456"); // fake id
+    const res = await request(app).get("/api/bookings/64b123456789abcdef123456");
     expect(res.status).toBe(404);
   });
 
   test("7. Delete Booking with invalid ID returns 404", async () => {
-    const res = await request(app).delete("/api/bookings/64b123456789abcdef123456");
+    const res = await request(app).delete(
+      "/api/bookings/64b123456789abcdef123456"
+    );
     expect(res.status).toBe(404);
   });
 
@@ -80,7 +81,7 @@ describe("Combined Booking + Auth API Tests", () => {
     const userData = {
       username: "rahul",
       email: "rahul@example.com",
-      password: "123456"
+      password: "123456",
     };
     const res = await request(app).post("/api/auth/register").send(userData);
     expect(res.status).toBe(200);

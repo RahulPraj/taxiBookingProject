@@ -1,32 +1,21 @@
 import React from "react";
-import BookingService from "../services/bookingService";
 
-const BookingCard = ({ booking, onEdit, onDelete }) => {
-  const handleDelete = async () => {
-    try {
-      await BookingService.deleteBooking(booking._id);
-      onDelete(booking._id);
-    } catch (err) {
-      console.error("Error deleting booking:", err);
-    }
-  };
+const BookingCard = ({ booking, onDelete, onEdit }) => {
+  const { _id, customerName, pickupLocation, dropLocation, rideTime, fare, driverName, bikeImage } = booking;
 
   return (
-    <div className="booking-card" style={{ border: "1px solid #ccc", padding: "10px", margin: "10px" }}>
-      <h3>{booking.customerName}</h3>
-      <p>
-        <strong>Pickup:</strong> {booking.pickupLocation} <br />
-        <strong>Drop:</strong> {booking.dropLocation} <br />
-        <strong>Ride Time:</strong> {new Date(booking.rideTime).toLocaleString()} <br />
-        <strong>Fare:</strong> ₹{booking.fare} <br />
-        <strong>Driver:</strong> {booking.driverName} <br />
-      </p>
-      {booking.bikeImage && (
-        <img src={booking.bikeImage} alt="Bike" style={{ width: "200px", height: "auto" }} />
-      )}
-      <div style={{ marginTop: "10px" }}>
+    <div className="booking-card">
+      {bikeImage && <img src={bikeImage} alt={driverName} className="bike-image" />}
+      <h3>{customerName}</h3>
+      <p>Pickup: {pickupLocation}</p>
+      <p>Drop: {dropLocation}</p>
+      <p>Ride Time: {new Date(rideTime).toLocaleString()}</p>
+      <p>Fare: ₹{fare}</p>
+      <p>Driver: {driverName}</p>
+
+      <div className="card-buttons">
         <button onClick={() => onEdit(booking)}>Edit</button>
-        <button onClick={handleDelete} style={{ marginLeft: "5px" }}>Delete</button>
+        <button onClick={() => onDelete(_id)}>Delete</button>
       </div>
     </div>
   );
