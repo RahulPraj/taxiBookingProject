@@ -23,9 +23,10 @@ const BookingList = () => {
   const deleteBooking = async (id) => {
     try {
       await BookingService.deleteBooking(id);
-      fetchBookings();
-    } catch (err) {
-      console.error("Error deleting booking:", err);
+      // Remove deleted booking from state without refetching all
+      setBookings((prev) => prev.filter((b) => b._id !== id));
+    } catch (error) {
+      console.error("Error deleting booking:", error);
     }
   };
 
@@ -41,10 +42,10 @@ const BookingList = () => {
       ) : (
         bookings.map((b) => (
           <BookingCard
-            key={b._id}   // ✅ use _id
+            key={b._id}
             booking={b}
-            onDelete={deleteBooking}
-            onEdit={editBooking}
+            onDelete={() => deleteBooking(b._id)} // delete without confirmation
+            onEdit={() => editBooking(b)}
           />
         ))
       )}
