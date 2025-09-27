@@ -1,7 +1,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const bookingRouter = require("./routes/bookingRouter");
-const userRouter = require("./routes/userRouter"); // if you have user routes too
+const userRouter = require("./routes/authRoutes"); // if you have user routes too
 
 const app = express();
 app.use(express.json());
