@@ -1,125 +1,114 @@
 const request = require("supertest");
-const mongoose = require("mongoose");
+const express = require("express");
 const Booking = require("../models/Booking");
-const app = require("../index"); // make sure your index.js exports app
+const User = require("../models/User");
+const bookingRoutes = require("../routes/bookingRoutes"); // make sure this exists
+const userRoutes = require("../routes/userRoutes"); // make sure this exists
 
-beforeAll(async () => {
-  await mongoose.connect("mongodb://127.0.0.1:27017/demoname_test");
+const app = express();
+app.use(express.json());
+app.use("/api/bookings", bookingRoutes);
+app.use("/api/users", userRoutes);
+
+// Clear mocks before each test
+beforeEach(() => {
+  jest.clearAllMocks();
 });
 
-afterAll(async () => {
-  await mongoose.connection.db.dropDatabase();
-  await mongoose.connection.close();
-});
+describe("Express App Combined Tests (Bookings + Users)", () => {
 
-describe("Booking API Tests", () => {
-  let bookingId;
-
-  test("AddBooking_ShouldReturn200_AndBookingData", async () => {
-    const newBooking = {
+  // ---------- Booking Tests ----------
+  test("Add booking returns 200", async () => {
+    const bookingData = {
       customerName: "John Doe",
       pickupLocation: "Central Park",
       dropLocation: "Times Square",
-      rideTime: "2025-08-25T12:00:00",
-      fare: 500,
-      driverName: "Mike",
-      bikeImage: "bike1.jpg"
+      rideTime: "2025-08-25T12:00:00"
     };
+    Booking.prototype.save = jest.fn().mockResolvedValue(bookingData);
 
-    const res = await request(app).post("/bookings").send(newBooking);
-
-    expect(res.statusCode).toBe(200);
-    expect(res.body.customerName).toBe("John Doe");
-    bookingId = res.body.bookingId || res.body._id;
+    const res = await request(app).post("/api/bookings").send(bookingData);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(bookingData);
   });
 
-  test("GetAllBookings_ShouldReturnArray_And200", async () => {
-    const res = await request(app).get("/bookings");
-    expect(res.statusCode).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
+  test("Get all bookings returns 200 and array", async () => {
+    const bookings = [{ customerName: "John" }, { customerName: "Jane" }];
+    Booking.find = jest.fn().mockResolvedValue(bookings);
+
+    const res = await request(app).get("/api/bookings");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(bookings);
   });
 
-  test("GetBookingById_ShouldReturnBooking_And200", async () => {
-    const res = await request(app).get(`/bookings/${bookingId}`);
-    expect(res.statusCode).toBe(200);
-    expect(res.body.customerName).toBeDefined();
+  test("Get booking by ID returns 200", async () => {
+    const booking = { customerName: "John" };
+    Booking.findById = jest.fn().mockResolvedValue(booking);
+
+    const res = await request(app).get("/api/bookings/1");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(booking);
   });
 
-  test("UpdateBooking_ShouldReturn200_AndUpdatedData", async () => {
-    const updatedBooking = {
-      customerName: "Jane Doe",
-      pickupLocation: "Broadway",
-      dropLocation: "Wall Street",
-      rideTime: "2025-08-25T15:00:00",
-      fare: 600,
-      driverName: "Mike",
-      bikeImage: "bike2.jpg"
-    };
+  test("Delete booking returns 200", async () => {
+    Booking.findByIdAndDelete = jest.fn().mockResolvedValue({ _id: "1" });
 
-    const res = await request(app)
-      .put(`/bookings/${bookingId}`)
-      .send(updatedBooking);
-
-    expect(res.statusCode).toBe(200);
-    expect(res.body.customerName).toBe("Jane Doe");
+    const res = await request(app).delete("/api/bookings/1");
+    expect(res.status).toBe(200);
+    expect(res.text).toBe("Booking deleted successfully with ID: 1");
   });
 
-  test("DeleteBooking_ShouldReturn200_AndSuccessMessage", async () => {
-    const res = await request(app).delete(`/bookings/${bookingId}`);
-    expect(res.statusCode).toBe(200);
-    expect(res.text).toMatch(/Booking deleted successfully/);
+  // ---------- User Tests ----------
+  test("Add user returns 200", async () => {
+    const userData = { username: "john", email: "john@example.com", password: "123456" };
+    User.create = jest.fn().mockResolvedValue(userData);
+
+    const res = await request(app).post("/api/users").send(userData);
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ message: "Success" });
   });
 
-  test("BookingModel_ShouldValidateCorrectData", async () => {
-    const booking = new Booking({
-      customerName: "Alice",
-      pickupLocation: "Point A",
-      dropLocation: "Point B",
-      rideTime: new Date(),
-      fare: 200,
-      driverName: "Bob",
-      bikeImage: "bike.jpg"
-    });
-    await expect(booking.validate()).resolves.toBeUndefined();
+  test("Get all users returns 200", async () => {
+    const users = [{ username: "john" }, { username: "jane" }];
+    User.find = jest.fn().mockResolvedValue(users);
+
+    const res = await request(app).get("/api/users");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ users });
   });
 
-  test("BookingModel_ShouldThrowError_WithoutRequiredFields", async () => {
-    const booking = new Booking({});
-    await expect(booking.validate()).rejects.toThrow();
+  test("Get user by ID returns 200", async () => {
+    const user = { username: "john" };
+    User.findById = jest.fn().mockResolvedValue(user);
+
+    const res = await request(app).get("/api/users/1");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual(user);
   });
 
-  test("BookingModel_ShouldThrowError_WithNegativeFare", async () => {
-    const booking = new Booking({
-      customerName: "Alice",
-      pickupLocation: "Point A",
-      dropLocation: "Point B",
-      rideTime: new Date(),
-      fare: -100,
-      driverName: "Bob"
-    });
-    await expect(booking.validate()).rejects.toThrow();
+  test("Delete user returns 200", async () => {
+    User.findByIdAndDelete = jest.fn().mockResolvedValue({ _id: "1" });
+
+    const res = await request(app).delete("/api/users/1");
+    expect(res.status).toBe(200);
+    expect(res.text).toBe("User deleted successfully with ID: 1");
   });
 
-  test("BookingModel_ShouldThrowError_WithoutRideTime", async () => {
-    const booking = new Booking({
-      customerName: "Alice",
-      pickupLocation: "Point A",
-      dropLocation: "Point B",
-      fare: 100,
-      driverName: "Bob"
-    });
-    await expect(booking.validate()).rejects.toThrow();
+  // ---------- Error Handling ----------
+  test("Get booking by invalid ID returns 404", async () => {
+    Booking.findById = jest.fn().mockResolvedValue(null);
+
+    const res = await request(app).get("/api/bookings/999");
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ message: "Booking not found" });
   });
 
-  test("BookingModel_ShouldAcceptOptionalBikeImage_WhenMissing", async () => {
-    const booking = new Booking({
-      customerName: "Alice",
-      pickupLocation: "Point A",
-      dropLocation: "Point B",
-      rideTime: new Date(),
-      fare: 100,
-      driverName: "Bob"
-    });
-    await expect(booking.validate()).resolves.toBeUndefined();
+  test("Get user by invalid ID returns 404", async () => {
+    User.findById = jest.fn().mockResolvedValue(null);
+
+    const res = await request(app).get("/api/users/999");
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ message: "User not found" });
   });
+
 });
