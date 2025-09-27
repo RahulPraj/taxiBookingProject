@@ -44,22 +44,14 @@ exports.updateBooking = async (req, res) => {
 
 exports.deleteBooking = async (req, res) => {
   try {
-    const { id } = req.params;
-
-    // Check if id is a valid MongoDB ObjectId
-    if (!mongoose.Types.ObjectId.isValid(id)) {
-      return res.status(400).json({ message: "Invalid booking ID format" });
-    }
-
-    const deletedBooking = await Booking.findByIdAndDelete(id);
-
-    if (!deletedBooking) {
+    const deletedBooking = await Booking.findByIdAndDelete(req.params.id);
+    if (!deletedBooking)
       return res.status(404).json({ message: "Booking not found" });
-    }
 
-    res.status(200).json({ message: `Booking deleted successfully with ID: ${id}` });
+    res
+      .status(200)
+      .json({ message: `Booking deleted successfully with ID: ${req.params.id}` });
   } catch (error) {
-    console.error("Delete booking error:", error);
     res.status(500).json({ message: error.message });
   }
 };

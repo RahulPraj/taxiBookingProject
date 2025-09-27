@@ -21,8 +21,12 @@ const BookingList = () => {
   }, []);
 
   const deleteBooking = async (id) => {
-    await BookingService.deleteBooking(id);
-    fetchBookings();
+    try {
+      await BookingService.deleteBooking(id);
+      fetchBookings();
+    } catch (err) {
+      console.error("Error deleting booking:", err);
+    }
   };
 
   const editBooking = (booking) => {
@@ -37,7 +41,7 @@ const BookingList = () => {
       ) : (
         bookings.map((b) => (
           <BookingCard
-            key={b.bookingId}
+            key={b._id}   // ✅ use _id
             booking={b}
             onDelete={deleteBooking}
             onEdit={editBooking}
